@@ -14,14 +14,18 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.ExperienceCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The settings are for the whole world, and tests run at the same time. So each test that changes them changes them back
@@ -270,6 +274,57 @@ public class ExperienceGameTests {
 		String text = Settings.VANILLA.with(number(5000), "modes", "linear", "first_level").toText();
 		helper.assertTrue(text.contains("\"first_level\": 5000"), "wrong file: " + text);
 		helper.succeed();
+	}
+
+	@GameTest
+	public void mobs(GameTestHelper helper) {
+		assertMob(helper, "creeper", "Creeper: 5 points");
+		assertMob(helper, "cow", "Cow: 1 to 3 points");
+		assertMob(helper, "zombie", "Zombie: 5 points", "Zombie (baby): 12 points");
+		assertMob(helper, "slime", "Slime (small): 1 point", "Slime (medium): 2 points", "Slime (big): 4 points");
+		assertMob(helper, "wither", "Wither: 50 points");
+		assertMob(helper, "ender_dragon", "Ender Dragon (first kill): 12,000 points", "Ender Dragon (after that): 500 points");
+		assertMob(helper, "villager", "Villager: no experience");
+		with(Settings.VANILLA.with(number(50), "gain_percent"), () ->
+				assertMob(helper, "creeper", "Creeper: 5 points, 2.5 with the gain of 50%"));
+		// None of them can be a problem.
+		ServerPlayer player = player(helper);
+		for (String id : MobExperience.ids()) {
+			helper.assertTrue(!MobExperience.describe(helper.getLevel(), type(id), player).isEmpty(), "nothing about " + id);
+		}
+		helper.assertTrue(MobExperience.ids().contains("minecraft:zombie") && !MobExperience.ids().contains("minecraft:player")
+				&& !MobExperience.ids().contains("minecraft:arrow"), "wrong mobs: " + MobExperience.ids());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void killsForTheNextLevel(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		player.experienceLevel = 30;
+		player.experienceProgress = 0.5F;
+		// 56 of 112 points are left.
+		assertKills(helper, player, "creeper", "Creeper: 5 points. Your next level takes about 12 kills");
+		with(mode("soft_cap").with(number(200), "gain_percent"), () -> {
+			player.experienceLevel = 50;
+			// Half of 753 points, at 10 a kill.
+			assertKills(helper, player, "creeper", "Creeper: 5 points, 10 with the gain of 200%. Your next level takes about 38 kills");
+		});
+		with(Settings.VANILLA.with(number(0), "gain_percent"), () ->
+				assertKills(helper, player, "creeper", "Creeper: 5 points, 0 with the gain of 0%"));
+		helper.succeed();
+	}
+
+	private static void assertMob(GameTestHelper helper, String id, String... expected) {
+		assertKills(helper, null, id, expected);
+	}
+
+	private static void assertKills(GameTestHelper helper, @Nullable ServerPlayer player, String id, String... expected) {
+		List<String> lines = MobExperience.describe(helper.getLevel(), type(id), player);
+		helper.assertTrue(lines.equals(List.of(expected)), "wrong for " + id + ": " + lines);
+	}
+
+	private static EntityType<?> type(String id) {
+		return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(id)).orElseThrow();
 	}
 
 	private static Settings mode(String id) {
