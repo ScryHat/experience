@@ -123,5 +123,13 @@ To support another major version, add a file to `versions/`, and the version to 
 `.github/workflows/release.yml`.
 
 ## Releasing
-Not set up yet. CI builds and tests the jars, but doesn't publish them. To get on the download site, this repository has to be
-public and be added to [scryhat-mc-mods](https://github.com/ScryHat/scryhat-mc-mods#importing-and-onboarding) first.
+1. Set `mod_version` in `gradle.properties` and add the version to `CHANGELOG.md`.
+2. In the same pull request, add or change `release.json`, with a changelog in plain text:
+
+   ```json
+   {"version":"1.2.3","channel":"stable","changelog":"Fixes a crash when reopening a world."}
+   ```
+
+Once that is on `main` and the tests pass, CI publishes the jars as a release of this repository. The
+[download site](https://mcmods.scryhat.com/) picks it up within about six hours. A published version is never replaced: use a new
+version for fixes. More about it: [scryhat-mc-mods](https://github.com/ScryHat/scryhat-mc-mods#publishing-a-mod-release).

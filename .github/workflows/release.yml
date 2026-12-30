@@ -88,3 +88,13 @@ jobs:
       - name: Check the settings on a server
         if: matrix.loader == 'neoforge'
         run: .github/neoforge_test.sh "$MINECRAFT" ${PATCH:+"$PATCH"}
+
+  # Does nothing unless the push adds or changes release.json: see "Releasing" in README.md.
+  publish:
+    needs: [build, test]
+    if: >-
+      github.repository == 'ScryHat/experience' &&
+      github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ScryHat/scryhat-mc-mods/.github/workflows/publish-mod.yml@9b1ae939d9d727101169365e461c5e1a09379263
