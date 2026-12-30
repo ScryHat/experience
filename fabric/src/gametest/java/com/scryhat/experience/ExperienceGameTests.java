@@ -71,6 +71,20 @@ public class ExperienceGameTests {
 		});
 	}
 
+	@GameTest
+	public void checkSaysWhatCostsTheMost(GameTestHelper helper) {
+		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"));
+		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels, and in the base game:",
+				"From level 10: 568 (69)",
+				"From level 30: 1889103 (306)",
+				"From level 50: 30000000 max (822)",
+				"From level 100: 30000000 max (2172)",
+				"max: a level never costs more than 10000000 points")), "wrong comparison: " + lines);
+		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA).stream().noneMatch(line -> line.contains("max")),
+				"the base game's costs have a max");
+		helper.succeed();
+	}
+
 	/** What the mod is for: with a soft cap, saving levels up takes far more points than spending them early. */
 	@GameTest
 	public void softCapStopsHoarding(GameTestHelper helper) {

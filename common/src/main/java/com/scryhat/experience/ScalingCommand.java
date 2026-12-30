@@ -9,7 +9,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
@@ -114,10 +116,15 @@ public final class ScalingCommand {
 		}
 	}
 
-	/** What it takes to earn spent levels back, which is what decides whether saving up is worth it. */
 	private static void check(CommandContext<CommandSourceStack> context) {
-		Settings settings = Experience.settings();
-		tell(context, "Points to earn back " + SPENT + " spent levels, and in the base game:");
+		comparison(Experience.settings()).forEach(line -> tell(context, line));
+	}
+
+	/** What it takes to earn spent levels back, which is what decides whether saving up is worth it. */
+	static List<String> comparison(Settings settings) {
+		List<String> lines = new ArrayList<>();
+		lines.add("Points to earn back " + SPENT + " spent levels, and in the base game:");
+		boolean anyAtMost = false;
 		for (int level : EXAMPLE_LEVELS) {
 			long cost = 0;
 			long vanilla = 0;
@@ -125,11 +132,18 @@ public final class ScalingCommand {
 				cost += settings.cost(below);
 				vanilla += Settings.VANILLA.cost(below);
 			}
-			tell(context, "From level " + level + ": " + cost + " (" + vanilla + ")");
+			// Otherwise it looks like a mistake that higher levels cost the same.
+			boolean atMost = settings.cost(level - 1) == Settings.HIGHEST_COST;
+			anyAtMost |= atMost;
+			lines.add("From level " + level + ": " + cost + (atMost ? " max" : "") + " (" + vanilla + ")");
+		}
+		if (anyAtMost) {
+			lines.add("max: a level never costs more than " + Settings.HIGHEST_COST + " points");
 		}
 		if (settings.gainPercent() != 100) {
-			tell(context, "Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");
+			lines.add("Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");
 		}
+		return lines;
 	}
 
 	private static void tell(CommandContext<CommandSourceStack> context, String message) {
