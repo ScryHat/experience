@@ -16,7 +16,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
 
 /**
  * {@code /experience scaling}, which changes the {@link Settings} of the world while playing. It is added to the base game's
@@ -56,6 +60,8 @@ public final class ScalingCommand {
 						.then(does(Commands.literal("check"), context -> check(context, TOP_ENCHANTMENT))
 								.then(does(Commands.argument("levels", Versioned.wholeNumber(1, EXAMPLE_LEVELS[EXAMPLE_LEVELS.length - 1])),
 										context -> check(context, Versioned.wholeNumber(context, "levels")))))
+						.then(Commands.literal("mob").then(does(Commands.argument("mob", IdentifierArgument.id())
+								.suggests(Versioned.suggestions(MobExperience::ids)), ScalingCommand::mob)))
 						.then(does(Commands.literal("reset"), context -> {
 							SettingsStore.get().change(Settings.VANILLA);
 							say(context, "Experience is the base game's again, and all modes have their starting values");
@@ -153,6 +159,16 @@ public final class ScalingCommand {
 			lines.add("Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");
 		}
 		return lines;
+	}
+
+	private static void mob(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+		Identifier id = IdentifierArgument.getId(context, "mob");
+		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).filter(MobExperience::isMob).orElse(null);
+		if (type == null) {
+			throw error(id + " isn't a mob");
+		}
+		CommandSourceStack source = context.getSource();
+		MobExperience.describe(source.getLevel(), type, source.getPlayer()).forEach(line -> tell(context, line));
 	}
 
 	private static void tell(CommandContext<CommandSourceStack> context, String message) {

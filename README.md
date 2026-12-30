@@ -24,6 +24,7 @@ the level that they have, and how full their bar is.
 | `/experience scaling mode <mode>` | Picks what levels cost: `vanilla`, `linear`, `compounding` or `soft_cap` |
 | `/experience scaling set <value> <number>` | Changes a number of a mode, such as `/experience scaling set soft_cap.growth_percent 5` |
 | `/experience scaling check [levels]` | Shows how much experience it takes to earn back spent levels, next to the base game. Without a number it is 3, the usual price of a top enchantment at an enchanting table. `max` means that levels cost the most they can |
+| `/experience scaling mob <mob>` | Shows how much experience a mob gives, and how many you have to kill for your next level. See [Mobs](#mobs) |
 | `/experience scaling reset` | Back to the base game, with all numbers at their starting values |
 
 ## Modes
@@ -58,6 +59,14 @@ do exactly what they say. Mending repairs as much as in the base game. Fractions
 a point half of the time.
 
 Orbs that a player drops by dying count as well. In the base game they are worth 7 points for each level, but at most 100.
+
+## Mobs
+`/experience scaling mob zombie` shows what a zombie gives in the base game, what players get of it if the gain isn't 100%, and
+how many kills your next level takes. If babies or bigger ones give a different amount, they have a line of their own. It works
+for mobs of other mods too, unless they give their experience in a way of their own.
+
+Not counted is what depends on the single mob: each piece of equipment that it spawned with is worth 1 to 3 points more, except
+for animals and piglins. A mob only gives experience if a player hurt it shortly before it died.
 
 ## Settings
 Each world has its settings in `scryhatexperience.json` in its folder. Edit it and run `/reload`, or use the commands. Comments
