@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.scryhat.experience.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AdvancementRewardsMixin",
+		"ExperienceOrbMixin",
+		"PlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

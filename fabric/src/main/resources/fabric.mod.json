@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "scryhatexperience",
+	"version": "${version}",
+	"name": "Experience",
+	"description": "Adjust how much experience players gain and what each level costs, so that saving up levels can be worth less. Works like the base game until you change it.",
+	"authors": [
+		"ScryHat"
+	],
+	"contact": {
+		"homepage": "https://github.com/ScryHat/experience",
+		"sources": "https://github.com/ScryHat/experience"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.scryhat.experience.fabric.ExperienceFabric"
+		]
+	},
+	"mixins": [
+		"scryhatexperience.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": ">=${fabric_api_version}"
+	}
+}
