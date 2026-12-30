@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://github.com/ScryHat/experience/issues"
+
+[[mods]]
+modId = "scryhatexperience"
+version = "${version}"
+displayName = "Experience"
+authors = "ScryHat"
+displayURL = "https://github.com/ScryHat/experience"
+description = '''
+Adjust how much experience players gain and what each level costs, so that saving up levels can be worth less. Works like the base game until you change it.
+'''
+
+[[mixins]]
+config = "scryhatexperience.mixins.json"
+
+[[dependencies.scryhatexperience]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.scryhatexperience]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},${next_minecraft_version})"
+ordering = "NONE"
+side = "BOTH"

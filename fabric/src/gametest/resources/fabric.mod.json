@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "scryhatexperience_tests",
+	"version": "1.0.0",
+	"name": "Experience game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.scryhat.experience.ExperienceGameTests"
+		]
+	},
+	"depends": {
+		"scryhatexperience": "*",
+		"fabric-api": "*"
+	}
+}
