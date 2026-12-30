@@ -7,9 +7,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -187,8 +190,9 @@ public final class Settings {
 		return value == Math.rint(value) && Math.abs(value) < 1e9 ? new JsonPrimitive((long) value) : new JsonPrimitive(value);
 	}
 
+	/** For people: 10,000 instead of 10000, the same in every language. The settings file and commands need it without commas. */
 	static String show(double value) {
-		return toJson(value).getAsString();
+		return new DecimalFormat("#,##0.##########", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
 	}
 
 	/** For people. */

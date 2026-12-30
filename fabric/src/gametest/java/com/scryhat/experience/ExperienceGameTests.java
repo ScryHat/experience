@@ -76,10 +76,10 @@ public class ExperienceGameTests {
 		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"));
 		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels, and in the base game:",
 				"From level 10: 568 (69)",
-				"From level 30: 1889103 (306)",
-				"From level 50: 30000000 max (822)",
-				"From level 100: 30000000 max (2172)",
-				"max: a level never costs more than 10000000 points")), "wrong comparison: " + lines);
+				"From level 30: 1,889,103 (306)",
+				"From level 50: 30,000,000 max (822)",
+				"From level 100: 30,000,000 max (2,172)",
+				"max: a level never costs more than 10,000,000 points")), "wrong comparison: " + lines);
 		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA).stream().noneMatch(line -> line.contains("max")),
 				"the base game's costs have a max");
 		helper.succeed();
@@ -245,6 +245,16 @@ public class ExperienceGameTests {
 		assertEquals(helper, 6, problems.size(), "problems: " + problems);
 		helper.assertTrue(settings.mode() == Mode.LINEAR && settings.gainPercent() == 100
 				&& settings.number(Mode.LINEAR, "first_level") == 1, "wrong settings: " + settings.toJson());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void numbersForPeople(GameTestHelper helper) {
+		List<String> shown = List.of(Settings.show(0), Settings.show(999), Settings.show(12.5), Settings.show(1000), Settings.show(12_345.75));
+		helper.assertTrue(shown.equals(List.of("0", "999", "12.5", "1,000", "12,345.75")), "wrong numbers: " + shown);
+		// Not in the file, where commas would break it.
+		String text = Settings.VANILLA.with(number(5000), "modes", "linear", "first_level").toText();
+		helper.assertTrue(text.contains("\"first_level\": 5000"), "wrong file: " + text);
 		helper.succeed();
 	}
 

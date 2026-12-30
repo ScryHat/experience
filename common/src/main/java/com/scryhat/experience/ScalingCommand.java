@@ -135,10 +135,10 @@ public final class ScalingCommand {
 			// Otherwise it looks like a mistake that higher levels cost the same.
 			boolean atMost = settings.cost(level - 1) == Settings.HIGHEST_COST;
 			anyAtMost |= atMost;
-			lines.add("From level " + level + ": " + cost + (atMost ? " max" : "") + " (" + vanilla + ")");
+			lines.add("From level " + level + ": " + Settings.show(cost) + (atMost ? " max" : "") + " (" + Settings.show(vanilla) + ")");
 		}
 		if (anyAtMost) {
-			lines.add("max: a level never costs more than " + Settings.HIGHEST_COST + " points");
+			lines.add("max: a level never costs more than " + Settings.show(Settings.HIGHEST_COST) + " points");
 		}
 		if (settings.gainPercent() != 100) {
 			lines.add("Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");

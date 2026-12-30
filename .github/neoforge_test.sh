@@ -26,7 +26,7 @@ log=$(mktemp)
 } | ./gradlew --no-daemon --max-workers=2 "$@" :neoforge:runServer 2>&1 | tee "$log"
 
 for check in 'From level 50: 822 \(822\)' 'Players gain 40% experience$' \
-	'Levels: soft_cap .*, start_level 30, growth_percent 20$' 'From level 50: 9045 \(822\)' \
+	'Levels: soft_cap .*, start_level 30, growth_percent 20$' 'From level 50: 9,045 \(822\)' \
 	"Experience is the base game's again" 'Summoned new Experience Orb'; do
 	if ! grep -qE "$check" "$log"; then
 		echo "Missing: $check"
