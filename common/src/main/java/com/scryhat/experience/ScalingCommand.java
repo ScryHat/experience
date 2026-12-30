@@ -9,7 +9,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,7 +25,7 @@ import net.minecraft.network.chat.Component;
 public final class ScalingCommand {
 	private static final int[] EXAMPLE_LEVELS = {10, 30, 50, 100};
 	/** What the best enchantments cost at an enchanting table. */
-	private static final int SPENT = 3;
+	static final int TOP_ENCHANTMENT = 3;
 
 	private ScalingCommand() {
 	}
@@ -51,7 +53,9 @@ public final class ScalingCommand {
 						.then(Commands.literal("set").then(Commands.argument("value", Versioned.word())
 								.suggests(Versioned.suggestions(() -> numbers().keySet()))
 								.then(does(Commands.argument("number", Versioned.number()), ScalingCommand::set))))
-						.then(does(Commands.literal("check"), ScalingCommand::check))
+						.then(does(Commands.literal("check"), context -> check(context, TOP_ENCHANTMENT))
+								.then(does(Commands.argument("levels", Versioned.wholeNumber(1, EXAMPLE_LEVELS[EXAMPLE_LEVELS.length - 1])),
+										context -> check(context, Versioned.wholeNumber(context, "levels")))))
 						.then(does(Commands.literal("reset"), context -> {
 							SettingsStore.get().change(Settings.VANILLA);
 							say(context, "Experience is the base game's again, and all modes have their starting values");
@@ -114,22 +118,41 @@ public final class ScalingCommand {
 		}
 	}
 
+	private static void check(CommandContext<CommandSourceStack> context, int spent) {
+		comparison(Experience.settings(), spent).forEach(line -> tell(context, line));
+	}
+
 	/** What it takes to earn spent levels back, which is what decides whether saving up is worth it. */
-	private static void check(CommandContext<CommandSourceStack> context) {
-		Settings settings = Experience.settings();
-		tell(context, "Points to earn back " + SPENT + " spent levels, and in the base game:");
+	static List<String> comparison(Settings settings, int spent) {
+		List<String> lines = new ArrayList<>();
+		lines.add("Points to earn back " + spent + " spent level" + (spent == 1 ? "" : "s") + " (vanilla):");
+		boolean anyAtMost = false;
 		for (int level : EXAMPLE_LEVELS) {
+			if (level < spent) {
+				// Nobody can spend more levels than they have.
+				continue;
+			}
 			long cost = 0;
 			long vanilla = 0;
-			for (int below = level - SPENT; below < level; below++) {
+			for (int below = level - spent; below < level; below++) {
 				cost += settings.cost(below);
 				vanilla += Settings.VANILLA.cost(below);
 			}
-			tell(context, "From level " + level + ": " + cost + " (" + vanilla + ")");
+			// Otherwise it looks like a mistake that higher levels cost the same.
+			boolean atMost = settings.cost(level - 1) == Settings.HIGHEST_COST;
+			anyAtMost |= atMost;
+			lines.add("From level " + level + ": " + Settings.show(cost) + (atMost ? " max" : "") + " (" + Settings.show(vanilla) + ")");
+		}
+		if (spent == TOP_ENCHANTMENT) {
+			lines.add(spent + " levels is the usual price of a top enchantment");
+		}
+		if (anyAtMost) {
+			lines.add("max: a level never costs more than " + Settings.show(Settings.HIGHEST_COST) + " points");
 		}
 		if (settings.gainPercent() != 100) {
-			tell(context, "Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");
+			lines.add("Players also gain " + Settings.show(settings.gainPercent()) + "% of the base game's points");
 		}
+		return lines;
 	}
 
 	private static void tell(CommandContext<CommandSourceStack> context, String message) {

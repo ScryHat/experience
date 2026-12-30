@@ -71,6 +71,21 @@ public class ExperienceGameTests {
 		});
 	}
 
+	@GameTest
+	public void checkSaysWhatCostsTheMost(GameTestHelper helper) {
+		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"), 3);
+		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels (vanilla):",
+				"From level 10: 568 (69)",
+				"From level 30: 1,889,103 (306)",
+				"From level 50: 30,000,000 max (822)",
+				"From level 100: 30,000,000 max (2,172)",
+				"3 levels is the usual price of a top enchantment",
+				"max: a level never costs more than 10,000,000 points")), "wrong comparison: " + lines);
+		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA, 3).stream().noneMatch(line -> line.contains("max")),
+				"the base game's costs have a max");
+		helper.succeed();
+	}
+
 	/** What the mod is for: with a soft cap, saving levels up takes far more points than spending them early. */
 	@GameTest
 	public void softCapStopsHoarding(GameTestHelper helper) {
@@ -231,6 +246,29 @@ public class ExperienceGameTests {
 		assertEquals(helper, 6, problems.size(), "problems: " + problems);
 		helper.assertTrue(settings.mode() == Mode.LINEAR && settings.gainPercent() == 100
 				&& settings.number(Mode.LINEAR, "first_level") == 1, "wrong settings: " + settings.toJson());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void checkWithAnotherNumberOfLevels(GameTestHelper helper) {
+		List<String> one = ScalingCommand.comparison(Settings.VANILLA, 1);
+		helper.assertTrue(one.equals(List.of("Points to earn back 1 spent level (vanilla):",
+				"From level 10: 25 (25)", "From level 30: 107 (107)", "From level 50: 283 (283)", "From level 100: 733 (733)")),
+				"wrong comparison for 1 level: " + one);
+		// Nobody can spend 40 levels at level 10 or 30.
+		List<String> forty = ScalingCommand.comparison(Settings.VANILLA, 40);
+		helper.assertTrue(forty.size() == 3 && forty.get(1).equals("From level 50: 5,185 (5,185)"),
+				"wrong comparison for 40 levels: " + forty);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void numbersForPeople(GameTestHelper helper) {
+		List<String> shown = List.of(Settings.show(0), Settings.show(999), Settings.show(12.5), Settings.show(1000), Settings.show(12_345.75));
+		helper.assertTrue(shown.equals(List.of("0", "999", "12.5", "1,000", "12,345.75")), "wrong numbers: " + shown);
+		// Not in the file, where commas would break it.
+		String text = Settings.VANILLA.with(number(5000), "modes", "linear", "first_level").toText();
+		helper.assertTrue(text.contains("\"first_level\": 5000"), "wrong file: " + text);
 		helper.succeed();
 	}
 

@@ -13,6 +13,7 @@ log=$(mktemp)
 	sed 's/^\t*//' <<-'COMMANDS'
 		experience scaling reset
 		experience scaling check
+		experience scaling check 1
 		experience scaling gain 40
 		xp scaling mode soft_cap
 		experience scaling set soft_cap.growth_percent 20
@@ -25,8 +26,8 @@ log=$(mktemp)
 	COMMANDS
 } | ./gradlew --no-daemon --max-workers=2 "$@" :neoforge:runServer 2>&1 | tee "$log"
 
-for check in 'From level 50: 822 \(822\)' 'Players gain 40% experience$' \
-	'Levels: soft_cap .*, start_level 30, growth_percent 20$' 'From level 50: 9045 \(822\)' \
+for check in 'From level 50: 822 \(822\)' 'From level 50: 283 \(283\)' 'Players gain 40% experience$' \
+	'Levels: soft_cap .*, start_level 30, growth_percent 20$' 'From level 50: 9,045 \(822\)' \
 	"Experience is the base game's again" 'Summoned new Experience Orb'; do
 	if ! grep -qE "$check" "$log"; then
 		echo "Missing: $check"

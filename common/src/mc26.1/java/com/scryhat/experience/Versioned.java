@@ -2,6 +2,7 @@ package com.scryhat.experience;
 
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -22,6 +23,14 @@ final class Versioned {
 
 	static double number(CommandContext<CommandSourceStack> context, String name) {
 		return DoubleArgumentType.getDouble(context, name);
+	}
+
+	static ArgumentType<Integer> wholeNumber(int min, int max) {
+		return IntegerArgumentType.integer(min, max);
+	}
+
+	static int wholeNumber(CommandContext<CommandSourceStack> context, String name) {
+		return IntegerArgumentType.getInteger(context, name);
 	}
 
 	static ArgumentType<String> word() {
