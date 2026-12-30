@@ -23,7 +23,7 @@ the level that they have, and how full their bar is.
 | `/experience scaling gain <percent>` | How much of the base game's experience players gain. 100 is all of it, 50 is half |
 | `/experience scaling mode <mode>` | Picks what levels cost: `vanilla`, `linear`, `compounding` or `soft_cap` |
 | `/experience scaling set <value> <number>` | Changes a number of a mode, such as `/experience scaling set soft_cap.growth_percent 5` |
-| `/experience scaling check` | Shows how much experience it takes to earn back 3 levels, next to the base game. `max` means that levels cost the most they can |
+| `/experience scaling check [levels]` | Shows how much experience it takes to earn back spent levels, next to the base game. Without a number it is 3, the usual price of a top enchantment at an enchanting table. `max` means that levels cost the most they can |
 | `/experience scaling reset` | Back to the base game, with all numbers at their starting values |
 
 ## Modes

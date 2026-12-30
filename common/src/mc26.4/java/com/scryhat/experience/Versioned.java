@@ -10,6 +10,7 @@ import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
 
@@ -24,6 +25,14 @@ final class Versioned {
 
 	static double number(CommandContext<CommandSourceStack> context, String name) {
 		return DoubleArgument.getDouble(context, name);
+	}
+
+	static ArgumentType<Integer> wholeNumber(int min, int max) {
+		return IntegerArgument.integer(min, max);
+	}
+
+	static int wholeNumber(CommandContext<CommandSourceStack> context, String name) {
+		return IntegerArgument.getInteger(context, name);
 	}
 
 	static ArgumentType<String> word() {

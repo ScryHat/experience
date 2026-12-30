@@ -73,14 +73,14 @@ public class ExperienceGameTests {
 
 	@GameTest
 	public void checkSaysWhatCostsTheMost(GameTestHelper helper) {
-		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"));
-		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels, and in the base game:",
+		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"), 3);
+		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels (the usual price of a top enchantment), and in the base game:",
 				"From level 10: 568 (69)",
 				"From level 30: 1,889,103 (306)",
 				"From level 50: 30,000,000 max (822)",
 				"From level 100: 30,000,000 max (2,172)",
 				"max: a level never costs more than 10,000,000 points")), "wrong comparison: " + lines);
-		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA).stream().noneMatch(line -> line.contains("max")),
+		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA, 3).stream().noneMatch(line -> line.contains("max")),
 				"the base game's costs have a max");
 		helper.succeed();
 	}
@@ -245,6 +245,19 @@ public class ExperienceGameTests {
 		assertEquals(helper, 6, problems.size(), "problems: " + problems);
 		helper.assertTrue(settings.mode() == Mode.LINEAR && settings.gainPercent() == 100
 				&& settings.number(Mode.LINEAR, "first_level") == 1, "wrong settings: " + settings.toJson());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void checkWithAnotherNumberOfLevels(GameTestHelper helper) {
+		List<String> one = ScalingCommand.comparison(Settings.VANILLA, 1);
+		helper.assertTrue(one.equals(List.of("Points to earn back 1 spent level, and in the base game:",
+				"From level 10: 25 (25)", "From level 30: 107 (107)", "From level 50: 283 (283)", "From level 100: 733 (733)")),
+				"wrong comparison for 1 level: " + one);
+		// Nobody can spend 40 levels at level 10 or 30.
+		List<String> forty = ScalingCommand.comparison(Settings.VANILLA, 40);
+		helper.assertTrue(forty.size() == 3 && forty.get(1).equals("From level 50: 5,185 (5,185)"),
+				"wrong comparison for 40 levels: " + forty);
 		helper.succeed();
 	}
 
