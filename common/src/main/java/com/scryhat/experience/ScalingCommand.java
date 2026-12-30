@@ -125,8 +125,7 @@ public final class ScalingCommand {
 	/** What it takes to earn spent levels back, which is what decides whether saving up is worth it. */
 	static List<String> comparison(Settings settings, int spent) {
 		List<String> lines = new ArrayList<>();
-		lines.add("Points to earn back " + spent + " spent level" + (spent == 1 ? "" : "s")
-				+ (spent == TOP_ENCHANTMENT ? " (the usual price of a top enchantment)" : "") + ", and in the base game:");
+		lines.add("Points to earn back " + spent + " spent level" + (spent == 1 ? "" : "s") + " (vanilla):");
 		boolean anyAtMost = false;
 		for (int level : EXAMPLE_LEVELS) {
 			if (level < spent) {
@@ -143,6 +142,9 @@ public final class ScalingCommand {
 			boolean atMost = settings.cost(level - 1) == Settings.HIGHEST_COST;
 			anyAtMost |= atMost;
 			lines.add("From level " + level + ": " + Settings.show(cost) + (atMost ? " max" : "") + " (" + Settings.show(vanilla) + ")");
+		}
+		if (spent == TOP_ENCHANTMENT) {
+			lines.add(spent + " levels is the usual price of a top enchantment");
 		}
 		if (anyAtMost) {
 			lines.add("max: a level never costs more than " + Settings.show(Settings.HIGHEST_COST) + " points");

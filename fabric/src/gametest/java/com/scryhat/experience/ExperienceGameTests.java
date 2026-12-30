@@ -74,11 +74,12 @@ public class ExperienceGameTests {
 	@GameTest
 	public void checkSaysWhatCostsTheMost(GameTestHelper helper) {
 		List<String> lines = ScalingCommand.comparison(mode("compounding").with(number(50), "modes", "compounding", "growth_percent"), 3);
-		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels (the usual price of a top enchantment), and in the base game:",
+		helper.assertTrue(lines.equals(List.of("Points to earn back 3 spent levels (vanilla):",
 				"From level 10: 568 (69)",
 				"From level 30: 1,889,103 (306)",
 				"From level 50: 30,000,000 max (822)",
 				"From level 100: 30,000,000 max (2,172)",
+				"3 levels is the usual price of a top enchantment",
 				"max: a level never costs more than 10,000,000 points")), "wrong comparison: " + lines);
 		helper.assertTrue(ScalingCommand.comparison(Settings.VANILLA, 3).stream().noneMatch(line -> line.contains("max")),
 				"the base game's costs have a max");
@@ -251,7 +252,7 @@ public class ExperienceGameTests {
 	@GameTest
 	public void checkWithAnotherNumberOfLevels(GameTestHelper helper) {
 		List<String> one = ScalingCommand.comparison(Settings.VANILLA, 1);
-		helper.assertTrue(one.equals(List.of("Points to earn back 1 spent level, and in the base game:",
+		helper.assertTrue(one.equals(List.of("Points to earn back 1 spent level (vanilla):",
 				"From level 10: 25 (25)", "From level 30: 107 (107)", "From level 50: 283 (283)", "From level 100: 733 (733)")),
 				"wrong comparison for 1 level: " + one);
 		// Nobody can spend 40 levels at level 10 or 30.
